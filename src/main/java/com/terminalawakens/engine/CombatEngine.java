@@ -4,10 +4,12 @@ import com.terminalawakens.character.Character;
 import com.terminalawakens.character.Druid;
 import com.terminalawakens.character.Sorcerer;
 import com.terminalawakens.creatures.Monster;
+import com.terminalawakens.util.InputParser;
 import com.terminalawakens.util.LootGenerator;
 import com.terminalawakens.util.messages.Portraits;
 import com.terminalawakens.util.messages.SlowConsole;
 
+import java.util.OptionalInt;
 import java.util.Scanner;
 
 public class CombatEngine {
@@ -62,21 +64,15 @@ public class CombatEngine {
                     var itemTypes = player.getInventoryItemTypes();
 
                     System.out.print("Choose an item: ");
-                    String itemInput = scanner.nextLine();
+                    OptionalInt itemChoiceInput = InputParser.parseInRange(scanner.nextLine(), 1, itemTypes.size());
 
-                    if (!itemInput.matches("\\d+")) {
+                    if (itemChoiceInput.isEmpty()) {
                         System.out.println("❌ Invalid item choice.\n");
                         continue;
                     }
 
-                    int itemChoice = Integer.parseInt(itemInput) - 1;
-
-                    if (itemChoice < 0 || itemChoice >= itemTypes.size()) {
-                        System.out.println("❌ Invalid item choice.\n");
-                        continue;
-                    }
-
-                    Class<? extends com.terminalawakens.items.Item> chosenType = itemTypes.get(itemChoice);
+                    Class<? extends com.terminalawakens.items.Item> chosenType =
+                            itemTypes.get(itemChoiceInput.getAsInt() - 1);
                     player.useItemByType(chosenType);
 
                     System.out.println();

@@ -6,6 +6,8 @@ import java.util.List;
 
 public class Shop {
 
+    public static final int MAX_QUANTITY = 99;
+
     private List<Item> availableItems; // Lista de itens à venda
     private List<Integer> itemPrices;  // Preço correspondente
 
@@ -29,14 +31,14 @@ public class Shop {
             return;
         }
 
-        if (quantity <= 0) {
-            System.out.println("❌ Quantity must be greater than zero.");
+        if (quantity < 1 || quantity > MAX_QUANTITY) {
+            System.out.println("❌ Quantity must be between 1 and " + MAX_QUANTITY + ".");
             return;
         }
 
         Item item = availableItems.get(choice - 1);
         int unitPrice = itemPrices.get(choice - 1);
-        int totalPrice = unitPrice * quantity;
+        long totalPrice = (long) unitPrice * quantity; // long: no int overflow
 
         if (player.getGold() < totalPrice) {
             System.out.println("❌ Not enough gold.");
@@ -47,7 +49,8 @@ public class Shop {
             player.addItem(item);
         }
 
-        player.addGold(-totalPrice);
+        // Safe cast: totalPrice <= player's gold, which is an int
+        player.addGold(-(int) totalPrice);
 
         System.out.println("✅ Bought " + quantity + "x " + item.getName()
                 + " for " + totalPrice + " gold.");
