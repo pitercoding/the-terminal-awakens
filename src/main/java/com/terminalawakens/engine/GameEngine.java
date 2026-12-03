@@ -19,15 +19,20 @@ import com.terminalawakens.world.Position;
 import com.terminalawakens.world.TileType;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.OptionalInt;
+import java.util.Random;
 import java.util.Scanner;
 
 public class GameEngine {
 
     private Character player;
     private final Scanner scanner;
-    private GameMap gameMap = new GameMap();
-    private Position playerPosition = new Position(0, 0);
+    private final Random random;
+    private final CombatEngine combatEngine;
+    private final GameMap gameMap = new GameMap();
+    private final Position playerPosition = new Position(0, 0);
+    private boolean gameWon = false;
 
     private static final String[] EMPTY_MESSAGES = {
             "🌫️ The wind whispers ancient secrets...",
@@ -36,10 +41,10 @@ public class GameEngine {
             "🌑 Only darkness answers your steps..."
     };
 
-    public GameEngine() {
-        this.scanner = new Scanner(System.in);
-        this.gameMap = new GameMap();
-        this.playerPosition = new Position(0, 0);
+    public GameEngine(Scanner scanner, Random random) {
+        this.scanner = scanner;
+        this.random = random;
+        this.combatEngine = new CombatEngine(scanner, random);
     }
 
     // ===================== Player Creation =====================
@@ -101,6 +106,15 @@ public class GameEngine {
 
     // ===================== Game Loop =====================
     public void start() {
+        try {
+            play();
+        } catch (NoSuchElementException e) {
+            // Scanner has no more input (for example Ctrl+D / Ctrl+Z or a closed pipe)
+            System.out.println("\n\n👋 Input closed. Exiting the game.");
+        }
+    }
+
+    private void play() {
         // 1. Mostra o título e lore do jogo antes de criar o personagem
         GameStart.showTitle();
         GameStart.startLore();
@@ -112,7 +126,7 @@ public class GameEngine {
 
         boolean running = true;
 
-        while (running && player.isAlive()) {
+        while (running && player.isAlive() && !gameWon) {
             System.out.println("\nChoose an action:");
             System.out.println("1 - Explore");
             System.out.println("2 - Show Player Status");
@@ -133,7 +147,11 @@ public class GameEngine {
             }
         }
 
-        System.out.println("\n💀 Game Over.");
+        if (!player.isAlive()) {
+            System.out.println("\n💀 Game Over.");
+        } else if (!gameWon) {
+            System.out.println("\n👋 Thanks for playing!");
+        }
     }
 
     // ===================== Explore =====================
@@ -157,7 +175,10 @@ public class GameEngine {
                 case "S" -> newY++;
                 case "A" -> newX--;
                 case "D" -> newX++;
-                case "Q" -> exploring = false;
+                case "Q" -> {
+                    exploring = false;
+                    continue; // leave without triggering the current tile again
+                }
                 default -> {
                     System.out.println("❌ Invalid command");
                     continue;
@@ -187,12 +208,17 @@ public class GameEngine {
                     exploring = false; // encerra exploração
                 }
             }
+
+            // Stop exploring if the player died or the game was won
+            if (!player.isAlive() || gameWon) {
+                exploring = false;
+            }
         }
     }
 
     private void handleMonster() {
         System.out.println("\n⚔️ You feel a hostile presence...\n");
-        CombatEngine.battle(player, MonsterFactory.spawnRandomMonster());
+        combatEngine.battle(player, MonsterFactory.spawnRandomMonster());
 
         gameMap.clearTileIfConsumable(playerPosition.x, playerPosition.y);
     }
@@ -215,18 +241,16 @@ public class GameEngine {
         };
 
         System.out.println("\n🧙 Old Eremo:");
-        String dialogue = dialogues[(int)(Math.random() * dialogues.length)];
+        String dialogue = dialogues[random.nextInt(dialogues.length)];
         System.out.println("\"" + dialogue + "\"\n");
     }
 
     private void handleEmpty() {
-        String msg = EMPTY_MESSAGES[
-                (int) (Math.random() * EMPTY_MESSAGES.length)
-                ];
+        String msg = EMPTY_MESSAGES[random.nextInt(EMPTY_MESSAGES.length)];
 
         System.out.println("\n" + msg + "\n");
 
-        double roll = Math.random();
+        double roll = random.nextDouble();
 
         if (roll < 0.10) {
             handleMonster();
@@ -252,14 +276,19 @@ public class GameEngine {
 
         GameStart.encounterTerminal();
 
-        CombatEngine.battle(player, MonsterFactory.spawnBoss());
+        BattleResult result = combatEngine.battle(player, MonsterFactory.spawnBoss());
 
-        if (player.isAlive()) {
-            System.out.println("🏆 You defeated the Terminal of Vortex!");
+        switch (result) {
+            case VICTORY -> {
+                System.out.println("🏆 You defeated the Terminal of Vortex!");
 
-            // ================== LORE FINAL ==================
-            GameEnd.finishTerminalOfVortex(player.getName());
-            System.exit(0); // encerra o jogo após a lore final
+                // ================== LORE FINAL ==================
+                GameEnd.finishTerminalOfVortex(player.getName());
+                gameWon = true; // the main loop ends the game
+            }
+            case ESCAPED -> System.out.println(
+                    "🌫️ You fled. The Terminal of Vortex still waits where the map ends.\n");
+            case DEFEAT -> { } // the main loop handles the game over
         }
     }
 

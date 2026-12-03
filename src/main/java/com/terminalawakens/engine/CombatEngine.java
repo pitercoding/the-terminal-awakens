@@ -10,13 +10,20 @@ import com.terminalawakens.util.messages.Portraits;
 import com.terminalawakens.util.messages.SlowConsole;
 
 import java.util.OptionalInt;
+import java.util.Random;
 import java.util.Scanner;
 
 public class CombatEngine {
 
-    public static void battle(Character player, Monster monster) {
+    private final Scanner scanner;
+    private final Random random;
 
-        Scanner scanner = new Scanner(System.in);
+    public CombatEngine(Scanner scanner, Random random) {
+        this.scanner = scanner;
+        this.random = random;
+    }
+
+    public BattleResult battle(Character player, Monster monster) {
 
         System.out.println("\n=== Battle Start ===");
         System.out.println(player.getName() + " vs. " + monster.getName() + "\n");
@@ -87,7 +94,7 @@ public class CombatEngine {
                 case 5 -> {
                     if (attemptEscape()) {
                         System.out.println("🏃 " + player.getName() + " successfully escaped!\n");
-                        return;
+                        return BattleResult.ESCAPED;
                     } else {
                         System.out.println("🏃 " + player.getName() + " failed to escape!\n");
                     }
@@ -113,10 +120,13 @@ public class CombatEngine {
             player.addGold(monster.getGoldReward());
 
             LootGenerator.generateLoot(player);
+            return BattleResult.VICTORY;
         }
+
+        return BattleResult.DEFEAT;
     }
 
-    private static void showStatus(Character player, Monster monster) {
+    private void showStatus(Character player, Monster monster) {
         System.out.println("--- Combat Status ---");
         String weaponName = (player.getEquippedWeapon() != null)
                 ? player.getEquippedWeapon().getName()
@@ -135,7 +145,7 @@ public class CombatEngine {
         System.out.println("---------------------\n");
     }
 
-    private static void showCombatMenu() {
+    private void showCombatMenu() {
         System.out.println("Choose your action:");
         System.out.println("1 - Basic Attack");
         System.out.println("2 - Special Attack");
@@ -145,7 +155,7 @@ public class CombatEngine {
         System.out.print("Your choice: ");
     }
 
-    private static boolean attemptEscape() {
-        return Math.random() < 0.5;
+    private boolean attemptEscape() {
+        return random.nextDouble() < 0.5;
     }
 }
