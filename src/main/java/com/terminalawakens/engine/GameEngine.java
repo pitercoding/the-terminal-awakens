@@ -9,6 +9,7 @@ import com.terminalawakens.equipment.Weapon;
 import com.terminalawakens.items.Item;
 import com.terminalawakens.items.ItemFactory;
 import com.terminalawakens.shop.Shop;
+import com.terminalawakens.util.InputParser;
 import com.terminalawakens.util.messages.GameEnd;
 import com.terminalawakens.util.messages.GameStart;
 import com.terminalawakens.util.messages.Portraits;
@@ -18,6 +19,7 @@ import com.terminalawakens.world.Position;
 import com.terminalawakens.world.TileType;
 
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Scanner;
 
 public class GameEngine {
@@ -274,31 +276,29 @@ public class GameEngine {
         while (shopping) {
             shop.showItems();
             System.out.print("Choose item (number) or 0 to exit: ");
-            String itemInput = scanner.nextLine();
+            OptionalInt itemChoiceInput = InputParser.parseInRange(scanner.nextLine(), 0, items.size());
 
-            if (!itemInput.matches("\\d+")) {
-                System.out.println("❌ Invalid input.\n");
+            if (itemChoiceInput.isEmpty()) {
+                System.out.println("❌ Invalid choice.\n");
                 continue;
             }
 
-            int itemChoice = Integer.parseInt(itemInput);
+            int itemChoice = itemChoiceInput.getAsInt();
 
             if (itemChoice == 0) {
                 shopping = false;
                 continue;
             }
 
-            System.out.print("Quantity: ");
-            String qtyInput = scanner.nextLine();
+            System.out.print("Quantity (1-" + Shop.MAX_QUANTITY + "): ");
+            OptionalInt quantityInput = InputParser.parseInRange(scanner.nextLine(), 1, Shop.MAX_QUANTITY);
 
-            if (!qtyInput.matches("\\d+")) {
-                System.out.println("❌ Invalid quantity.\n");
+            if (quantityInput.isEmpty()) {
+                System.out.println("❌ Invalid quantity. Choose a number between 1 and " + Shop.MAX_QUANTITY + ".\n");
                 continue;
             }
 
-            int quantity = Integer.parseInt(qtyInput);
-
-            shop.buyItem(player, itemChoice, quantity);
+            shop.buyItem(player, itemChoice, quantityInput.getAsInt());
             System.out.println("💰 Current gold: " + player.getGold() + "\n");
         }
     }
@@ -327,22 +327,17 @@ public class GameEngine {
             System.out.println("0 - Exit shop");
             System.out.print("Your choice: ");
 
-            String input = scanner.nextLine();
+            OptionalInt choiceInput = InputParser.parseInRange(scanner.nextLine(), 0, equipments.size());
 
-            if (!input.matches("\\d+")) {
-                System.out.println("❌ Invalid input.\n");
+            if (choiceInput.isEmpty()) {
+                System.out.println("❌ Invalid choice.\n");
                 continue;
             }
 
-            int choice = Integer.parseInt(input);
+            int choice = choiceInput.getAsInt();
 
             if (choice == 0) {
                 shopping = false;
-                continue;
-            }
-
-            if (choice < 1 || choice > equipments.size()) {
-                System.out.println("❌ Invalid choice.\n");
                 continue;
             }
 
