@@ -221,11 +221,16 @@ public abstract class Character {
         return true; // padrão: pode usar qualquer arma
     }
 
-    public void equipWeapon(Weapon weapon) {
+    /**
+     * Equips the weapon if this vocation can use it.
+     *
+     * @return true if the weapon was equipped, false if this vocation cannot use it
+     */
+    public boolean equipWeapon(Weapon weapon) {
         if (!canEquip(weapon)) {
             System.out.println("❌ " + name + " cannot use " + weapon.getName());
             System.out.println();
-            return;
+            return false;
         }
 
         if (equippedWeapon != null) {
@@ -239,6 +244,7 @@ public abstract class Character {
 
         System.out.println("\n⚔️ Equipped weapon: " + weapon.getName()
                 + " (ATK +" + weapon.getBonusAttack() + ")");
+        return true;
     }
 
     public void unequipWeapon() {

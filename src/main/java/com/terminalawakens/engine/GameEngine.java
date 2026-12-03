@@ -350,10 +350,18 @@ public class GameEngine {
                 continue;
             }
 
+            boolean equipped = false;
             if (equipment instanceof Weapon w) {
-                player.equipWeapon(w);
+                equipped = player.equipWeapon(w);
             } else if (equipment instanceof Armor a) {
                 player.equipArmor(a);
+                equipped = true;
+            }
+
+            // Only charge the player if the item was actually equipped
+            if (!equipped) {
+                System.out.println("💰 No gold was spent. Current gold: " + player.getGold() + "\n");
+                continue;
             }
 
             player.addGold(-price);
