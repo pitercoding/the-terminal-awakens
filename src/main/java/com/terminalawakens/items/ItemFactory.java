@@ -2,7 +2,7 @@ package com.terminalawakens.items;
 
 import com.terminalawakens.equipment.Armor;
 import com.terminalawakens.equipment.Equipment;
-import com.terminalawakens.equipment.Weapon;
+import com.terminalawakens.equipment.Sword;
 
 import java.util.List;
 import java.util.Random;
@@ -30,7 +30,7 @@ public class ItemFactory {
 
     public static List<Equipment> getShopEquipments() {
         return List.of(
-                new Weapon("Iron Sword", 5),
+                new Sword("Iron Sword", 5),
                 new Armor("Leather Armor", 20, 5)
         );
     }
