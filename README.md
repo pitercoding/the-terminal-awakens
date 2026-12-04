@@ -94,7 +94,7 @@ At the main menu you can explore the map, check your status, or visit the shops.
 
 | Tile | What happens |
 | --- | --- |
-| Monster | A fight starts. The monster is chosen by your level. |
+| Monster | A fight starts. The monster is chosen by your level. It leaves the map only if you win; if you run, it stays. When every monster has been defeated, the map is restored with new monsters and loot. |
 | Loot | You find a potion. |
 | NPC | You hear a hint from Old Eremo. |
 | Shop | The item shop opens. |
