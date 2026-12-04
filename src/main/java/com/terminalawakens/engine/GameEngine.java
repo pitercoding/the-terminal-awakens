@@ -229,10 +229,15 @@ public class GameEngine {
     private void handleMonster() {
         Ui.blank();
         Ui.warn("⚔️ You feel a hostile presence...");
-        combatEngine.battle(player, MonsterFactory.spawnByLevel(player.getLevel(), random));
+        BattleResult result = combatEngine.battle(player, MonsterFactory.spawnByLevel(player.getLevel(), random));
+
+        // Only a victory removes the monster; if the player fled, it is still there
+        if (result != BattleResult.VICTORY) {
+            return;
+        }
 
         boolean mapRestored = gameMap.clearTileIfConsumable(playerPosition.x, playerPosition.y);
-        if (mapRestored && player.isAlive()) {
+        if (mapRestored) {
             Ui.blank();
             Ui.story("🌫️ The labyrinth shifts... new monsters and treasures appear.");
         }
