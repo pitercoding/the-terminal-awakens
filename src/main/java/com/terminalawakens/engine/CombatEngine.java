@@ -1,8 +1,7 @@
 package com.terminalawakens.engine;
 
 import com.terminalawakens.character.Character;
-import com.terminalawakens.character.Druid;
-import com.terminalawakens.character.Sorcerer;
+import com.terminalawakens.character.Spellcaster;
 import com.terminalawakens.creatures.Monster;
 import com.terminalawakens.util.InputParser;
 import com.terminalawakens.util.LootGenerator;
@@ -28,12 +27,8 @@ public class CombatEngine {
         System.out.println("\n=== Battle Start ===");
         System.out.println(player.getName() + " vs. " + monster.getName() + "\n");
 
-        switch (monster.getName()) {
-            case "Dragon" -> SlowConsole.printSlowly(Portraits.PortraitDragon(), 3);
-            case "Giant Spider" -> SlowConsole.printSlowly(Portraits.PortraitGiantSpider(), 3);
-            case "Goblin" -> SlowConsole.printSlowly(Portraits.PortraitGoblin(), 3);
-            case "Vampire" -> SlowConsole.printSlowly(Portraits.PortraitVampire(), 3);
-        }
+        Portraits.forMonster(monster.getName())
+                .ifPresent(portrait -> SlowConsole.printSlowly(portrait, 3));
 
         while (player.isAlive() && monster.isAlive()) {
 
@@ -86,8 +81,7 @@ public class CombatEngine {
                     continue; // usar item não perde turno
                 }
                 case 4 -> {
-                    if (player instanceof Sorcerer sorcerer) sorcerer.toggleManaShield();
-                    else if (player instanceof Druid druid) druid.toggleManaShield();
+                    if (player instanceof Spellcaster caster) caster.toggleManaShield();
                     else System.out.println("🛡️ Mana Shield not available for your vocation.\n");
                     continue; // não perde o turno
                 }

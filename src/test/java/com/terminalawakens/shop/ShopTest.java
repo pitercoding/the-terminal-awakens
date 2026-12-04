@@ -22,7 +22,7 @@ class ShopTest extends QuietTest {
     @BeforeEach
     void setUp() {
         player = new Knight("Arthur");
-        shop = new Shop(ItemFactory.getShopItems(), ItemFactory.getShopPrices().subList(0, 2));
+        shop = new Shop(ItemFactory.getItemOffers());
     }
 
     @Test

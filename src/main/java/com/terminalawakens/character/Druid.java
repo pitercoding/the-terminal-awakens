@@ -5,9 +5,7 @@ import com.terminalawakens.equipment.Bow;
 import com.terminalawakens.equipment.Rod;
 import com.terminalawakens.equipment.Weapon;
 
-public class Druid extends Character {
-
-    private boolean manaShieldActive = false;
+public class Druid extends Spellcaster {
 
     public Druid(String name) {
         super(name, 70, 100, 16, 22, 10);
@@ -18,28 +16,9 @@ public class Druid extends Character {
         castSpell(target, 20, "Nature's Wrath");
     }
 
-    public void toggleManaShield() {
-        manaShieldActive = !manaShieldActive;
-        System.out.println("\uD83D\uDEE1\uFE0F " + name + " has " + (manaShieldActive ? "activated" : "deactivated") + " Mana Shield!\n");
-    }
-
     @Override
-    protected int applyManaShield(int damage) {
-        if (!manaShieldActive || currentMana <= 0) return damage;
-
-        int absorbableDamage = (int) (damage * 0.70); // 70% absorção
-        int manaCost = Math.min(currentMana, absorbableDamage);
-
-        currentMana -= manaCost;
-
-        int finalDamage = damage - manaCost;
-
-        if (currentMana == 0) {
-            manaShieldActive = false;
-            System.out.println("🔮 Mana Shield broke!");
-        }
-
-        return finalDamage;
+    protected double manaShieldAbsorption() {
+        return 0.70; // 70% absorption
     }
 
     @Override
