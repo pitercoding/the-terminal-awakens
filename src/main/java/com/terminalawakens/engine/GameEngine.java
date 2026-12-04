@@ -231,7 +231,11 @@ public class GameEngine {
         Ui.warn("⚔️ You feel a hostile presence...");
         combatEngine.battle(player, MonsterFactory.spawnByLevel(player.getLevel(), random));
 
-        gameMap.clearTileIfConsumable(playerPosition.x, playerPosition.y);
+        boolean mapRestored = gameMap.clearTileIfConsumable(playerPosition.x, playerPosition.y);
+        if (mapRestored && player.isAlive()) {
+            Ui.blank();
+            Ui.story("🌫️ The labyrinth shifts... new monsters and treasures appear.");
+        }
     }
 
     private void handleLoot() {

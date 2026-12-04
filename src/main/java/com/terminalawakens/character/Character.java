@@ -276,10 +276,9 @@ public abstract class Character {
 
     // =========== Gold =========== //
     public void addGold(int amount) {
+        // Only gains are announced here; shops already report what was bought and for how much
         if (amount > 0) {
             Ui.gold("💰 " + name + " received " + amount + " gold.");
-        } else if (amount < 0) {
-            Ui.gold("💰 " + name + " spent " + (-amount) + " gold.");
         }
         gold += amount;
     }

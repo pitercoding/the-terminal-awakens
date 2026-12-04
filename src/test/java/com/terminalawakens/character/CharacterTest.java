@@ -374,4 +374,15 @@ class CharacterTest extends QuietTest {
 
         assertEquals(70, knight.getGold());
     }
+
+    @Test
+    void gainingGoldIsAnnouncedButSpendingIsNot() {
+        knight.addGold(100);
+
+        String gained = capture(() -> knight.addGold(50));
+        String spent = capture(() -> knight.addGold(-30));
+
+        assertTrue(gained.contains("received 50 gold"));
+        assertEquals("", spent);
+    }
 }
