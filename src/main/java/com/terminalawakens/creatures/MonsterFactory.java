@@ -1,47 +1,69 @@
 package com.terminalawakens.creatures;
 
+import java.util.List;
 import java.util.Random;
+import java.util.function.Supplier;
 
 public class MonsterFactory {
 
-    private static final Random random = new Random();
+    /** A monster type and its relative chance of appearing (weights of a tier add up to 100). */
+    private record Spawn(int weight, Supplier<Monster> factory) {
+    }
+
+    private static final List<Spawn> TIER_1 = List.of( // levels 1-2
+            new Spawn(50, Goblin::new),
+            new Spawn(30, Orc::new),
+            new Spawn(20, Vampire::new));
+
+    private static final List<Spawn> TIER_2 = List.of( // levels 3-4
+            new Spawn(25, Vampire::new),
+            new Spawn(20, Orc::new),
+            new Spawn(20, Dragon::new),
+            new Spawn(20, GiantSpider::new),
+            new Spawn(15, Troll::new));
+
+    private static final List<Spawn> TIER_3 = List.of( // levels 5-6
+            new Spawn(30, Troll::new),
+            new Spawn(25, GiantSpider::new),
+            new Spawn(20, Dragon::new),
+            new Spawn(15, Orc::new),
+            new Spawn(10, Cyclops::new));
+
+    private static final List<Spawn> TIER_4 = List.of( // level 7 and above
+            new Spawn(35, Cyclops::new),
+            new Spawn(25, Troll::new),
+            new Spawn(20, GiantSpider::new),
+            new Spawn(20, Dragon::new));
 
     /**
-     * Gera um monstro aleatório para encontros normais
+     * Picks a random monster for a normal encounter. Stronger monsters
+     * become more likely as the player's level grows.
      */
-    public static Monster spawnRandomMonster() {
-        int roll = random.nextInt(4);
-        switch (roll) {
-            case 0: return new Goblin();
-            case 1: return new Vampire();
-            case 2: return new Dragon();
-            case 3: return new GiantSpider();
-            default: return new Goblin();
+    public static Monster spawnByLevel(int playerLevel, Random random) {
+        List<Spawn> tier = tierFor(playerLevel);
+        int roll = random.nextInt(100); // 0 to 99
+
+        int accumulated = 0;
+        for (Spawn spawn : tier) {
+            accumulated += spawn.weight();
+            if (roll < accumulated) {
+                return spawn.factory().get();
+            }
         }
+        throw new IllegalStateException("Spawn weights must add up to 100");
     }
 
     /**
-     * Gera o Boss Final
+     * Creates the final boss.
      */
     public static Monster spawnBoss() {
         return new TerminalOfVortex();
     }
 
-    public static Monster spawnByLevel(int playerLevel) {
-        int roll = random.nextInt(100); // 0 a 99
-        if (playerLevel < 3) {
-            // primeiros níveis
-            if (roll < 50) return new Goblin();
-            if (roll < 75) return new Vampire();
-            return new GiantSpider();
-        } else if (playerLevel < 5) {
-            if (roll < 40) return new Vampire();
-            if (roll < 70) return new Dragon();
-            return new GiantSpider();
-        } else {
-            // nível alto, chance maior de monstros fortes
-            if (roll < 50) return new Dragon();
-            return new GiantSpider();
-        }
+    private static List<Spawn> tierFor(int playerLevel) {
+        if (playerLevel < 3) return TIER_1;
+        if (playerLevel < 5) return TIER_2;
+        if (playerLevel < 7) return TIER_3;
+        return TIER_4;
     }
 }

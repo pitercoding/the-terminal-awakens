@@ -2,31 +2,38 @@ package com.terminalawakens.shop;
 
 import com.terminalawakens.character.Character;
 import com.terminalawakens.items.Item;
+
 import java.util.List;
 
+/**
+ * Sells consumable items (potions), in any quantity up to {@link #MAX_QUANTITY}.
+ */
 public class Shop {
 
     public static final int MAX_QUANTITY = 99;
 
-    private List<Item> availableItems; // Lista de itens à venda
-    private List<Integer> itemPrices;  // Preço correspondente
+    private final List<Offer<Item>> offers;
 
-    public Shop(List<Item> availableItems, List<Integer> itemPrices) {
-        this.availableItems = availableItems;
-        this.itemPrices = itemPrices;
+    public Shop(List<Offer<Item>> offers) {
+        this.offers = offers;
+    }
+
+    public int size() {
+        return offers.size();
     }
 
     public void showItems() {
-        for (int i = 0; i < availableItems.size(); i++) {
-            System.out.println((i + 1) + " - " + availableItems.get(i).getName()
-                    + " | Price: " + itemPrices.get(i) + " gold");
+        for (int i = 0; i < offers.size(); i++) {
+            Offer<Item> offer = offers.get(i);
+            System.out.println((i + 1) + " - " + offer.product().getName()
+                    + " | Price: " + offer.price() + " gold");
         }
         System.out.println("0 - Exit shop");
     }
 
     public void buyItem(Character player, int choice, int quantity) {
 
-        if (choice < 1 || choice > availableItems.size()) {
+        if (choice < 1 || choice > offers.size()) {
             System.out.println("❌ Invalid item choice.");
             return;
         }
@@ -36,9 +43,8 @@ public class Shop {
             return;
         }
 
-        Item item = availableItems.get(choice - 1);
-        int unitPrice = itemPrices.get(choice - 1);
-        long totalPrice = (long) unitPrice * quantity; // long: no int overflow
+        Offer<Item> offer = offers.get(choice - 1);
+        long totalPrice = (long) offer.price() * quantity; // long: no int overflow
 
         if (player.getGold() < totalPrice) {
             System.out.println("❌ Not enough gold.");
@@ -46,14 +52,13 @@ public class Shop {
         }
 
         for (int i = 0; i < quantity; i++) {
-            player.addItem(item);
+            player.addItem(offer.product());
         }
 
         // Safe cast: totalPrice <= player's gold, which is an int
         player.addGold(-(int) totalPrice);
 
-        System.out.println("✅ Bought " + quantity + "x " + item.getName()
+        System.out.println("✅ Bought " + quantity + "x " + offer.product().getName()
                 + " for " + totalPrice + " gold.");
     }
 }
-

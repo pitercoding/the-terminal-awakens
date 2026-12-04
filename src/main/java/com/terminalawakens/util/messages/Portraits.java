@@ -1,6 +1,114 @@
 package com.terminalawakens.util.messages;
 
+import java.util.Optional;
+
 public class Portraits {
+
+    /**
+     * Returns the portrait of a normal monster, looked up by its name,
+     * or an empty result if that monster has no portrait.
+     */
+    public static Optional<String> forMonster(String monsterName) {
+        return Optional.ofNullable(switch (monsterName) {
+            case "Goblin" -> PortraitGoblin();
+            case "Orc" -> PortraitOrcBerserker();
+            case "Vampire" -> PortraitVampire();
+            case "Giant Spider" -> PortraitGiantSpider();
+            case "Troll" -> PortraitTroll();
+            case "Dragon" -> PortraitDragon();
+            case "Cyclops" -> PortraitCyclops();
+            default -> null;
+        });
+    }
+
+    public static String PortraitCyclops() {
+        return """
+                         _.-''''''-._
+                       .'            '.
+                      /   .--------.   \\
+                     |   /  .----.  \\   |
+                   ( |  |  ( (@@) )  |  | )
+                     |   \\  '----'  /   |
+                     |    '--------'    |
+                      \\      (__)      /
+                       \\  /\\      /\\  /
+                      __\\ \\ \\/\\/\\/ / /__
+                 _.--'   '-.______.-'   '--._
+                /                            \\
+               /   /|                    |\\   \\
+              /   / |     '-.____.-'     | \\   \\
+             (   (  |                    |  )   )
+              \\   \\ |                    |  \\   \\
+               \\   \\|      .------.      |   \\   \\
+               (____)\\    (   ()   )    /    (____)
+                      \\    '------'    /      |  |
+                       \\==============/       |  |
+                       |\\/\\/\\/\\/\\/\\/\\/|     .'    '.
+                       |              |    / o  o  \\
+                       |      ||      |   | o  o  o |
+                       |      ||      |   | o  o  o |
+                      (_______)(_______)   \\ o  o  /
+                                            '-....-'
+        """;
+    }
+
+    public static String PortraitOrcBerserker() {
+        return """
+                                                 __
+                                               .'  |
+                                             .'    |
+                                          ==|      |
+                        ,/\\,               //'.    |
+                    _.-'||||'-._          //   '.__|
+              /\\   /  \\\\\\  ///  \\  /\\    //
+              \\ '-|   (>)  (<)   |-' /  //
+               '.  |     ()     |  .'  //
+                 '-|\\  .____.  /|-'   //
+                    \\ \\/\\VVVV/\\/ /   //
+                     '.'------'.'   //
+                 _.---'-.____.-'---(@)
+                /  ///    \\  /     \\//\\
+               /  ///      \\/         \\ \\
+              |  ///      /\\          | |
+               \\   [==========]     / /
+                '.__.-'\\         .--' /
+                        \\    .--'----'
+                         |  |
+                         |  |   \\
+                        /   /\\   \\
+                       /   /  \\   \\
+                      /   /    '\\  \\
+                   __/   /       \\  \\__
+                  (_____/         \\____)
+        """;
+    }
+
+    public static String PortraitTroll() {
+        return """
+                            _.------._
+                /\\        .'          '.        /\\
+                \\ '.     /  \\\\      //  \\     .' /
+                 '. '-. |    \\\\    //    | .-' .'
+                   '-. '|   (o)    (o)   |' .-'
+                      '-|      /  \\      |-'
+                        |     (_/\\_)     |
+                         \\  ^        ^  /
+                          \\ |\\/\\/\\/\\/| /
+                           '.'------'.'
+                   ,,,,,,,,,'-.____.-',,,,,,,,,
+                 ,;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;,
+                ;;;;;'    ';;;;;;;;;;;;'    ';;;;;
+               ;;;;'       ;;;;;;;;;;;;       ';;;;
+              ;;;;'        ;;;;;;;;;;;;        ';;;;
+             ;;;;          ;;;;;;;;;;;;          ;;;;
+            ;;;;           ';;;;;;;;;;'           ;;;;
+            ;;;;            ;;;;  ;;;;            ;;;;
+           (\\/\\/)           ;;;;  ;;;;           (\\/\\/)
+            \\__/           ;;;;    ;;;;           \\__/
+                          ;;;;      ;;;;
+                         (_/\\_)    (_/\\_)
+        """;
+    }
 
     public static String PortraitDragon() {
         return """

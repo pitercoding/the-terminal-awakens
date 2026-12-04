@@ -3,11 +3,9 @@ package com.terminalawakens.engine;
 import com.terminalawakens.character.*;
 import com.terminalawakens.character.Character;
 import com.terminalawakens.creatures.MonsterFactory;
-import com.terminalawakens.equipment.Armor;
-import com.terminalawakens.equipment.Equipment;
-import com.terminalawakens.equipment.Weapon;
 import com.terminalawakens.items.Item;
 import com.terminalawakens.items.ItemFactory;
+import com.terminalawakens.shop.EquipmentShop;
 import com.terminalawakens.shop.Shop;
 import com.terminalawakens.util.InputParser;
 import com.terminalawakens.util.messages.GameEnd;
@@ -18,7 +16,6 @@ import com.terminalawakens.world.GameMap;
 import com.terminalawakens.world.Position;
 import com.terminalawakens.world.TileType;
 
-import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.OptionalInt;
 import java.util.Random;
@@ -218,7 +215,7 @@ public class GameEngine {
 
     private void handleMonster() {
         System.out.println("\n⚔️ You feel a hostile presence...\n");
-        combatEngine.battle(player, MonsterFactory.spawnRandomMonster());
+        combatEngine.battle(player, MonsterFactory.spawnByLevel(player.getLevel(), random));
 
         gameMap.clearTileIfConsumable(playerPosition.x, playerPosition.y);
     }
@@ -294,10 +291,7 @@ public class GameEngine {
 
     // ===================== Item Shop =====================
     private void visitItemShop() {
-        List<Item> items = ItemFactory.getShopItems();
-        List<Integer> prices = ItemFactory.getShopPrices().subList(0, items.size());
-
-        Shop shop = new Shop(items, prices);
+        Shop shop = new Shop(ItemFactory.getItemOffers());
         boolean shopping = true;
 
         System.out.println("\n🛒 === Welcome to the Item Shop ===");
@@ -305,7 +299,7 @@ public class GameEngine {
         while (shopping) {
             shop.showItems();
             System.out.print("Choose item (number) or 0 to exit: ");
-            OptionalInt itemChoiceInput = InputParser.parseInRange(scanner.nextLine(), 0, items.size());
+            OptionalInt itemChoiceInput = InputParser.parseInRange(scanner.nextLine(), 0, shop.size());
 
             if (itemChoiceInput.isEmpty()) {
                 System.out.println("❌ Invalid choice.\n");
@@ -334,29 +328,16 @@ public class GameEngine {
 
     // ===================== Equipment Shop =====================
     private void visitEquipmentShop() {
-        List<Equipment> equipments = ItemFactory.getShopEquipments();
-        List<Integer> prices = ItemFactory.getShopPrices()
-                .subList(ItemFactory.getShopItems().size(), ItemFactory.getShopPrices().size());
-
+        EquipmentShop shop = new EquipmentShop(ItemFactory.getEquipmentOffers(player));
         boolean shopping = true;
 
         System.out.println("\n🛡️ === Welcome to the Equipment Shop ===");
 
         while (shopping) {
-
-            for (int i = 0; i < equipments.size(); i++) {
-                System.out.printf(
-                        "%d - %-15s | Price: %d gold%n",
-                        i + 1,
-                        equipments.get(i).getName(),
-                        prices.get(i)
-                );
-            }
-
-            System.out.println("0 - Exit shop");
+            shop.showItems();
             System.out.print("Your choice: ");
 
-            OptionalInt choiceInput = InputParser.parseInRange(scanner.nextLine(), 0, equipments.size());
+            OptionalInt choiceInput = InputParser.parseInRange(scanner.nextLine(), 0, shop.size());
 
             if (choiceInput.isEmpty()) {
                 System.out.println("❌ Invalid choice.\n");
@@ -370,33 +351,7 @@ public class GameEngine {
                 continue;
             }
 
-            Equipment equipment = equipments.get(choice - 1);
-            int price = prices.get(choice - 1);
-
-            if (player.getGold() < price) {
-                System.out.println("❌ Not enough gold.");
-                System.out.println("💰 Current gold: " + player.getGold() + "\n");
-                continue;
-            }
-
-            boolean equipped = false;
-            if (equipment instanceof Weapon w) {
-                equipped = player.equipWeapon(w);
-            } else if (equipment instanceof Armor a) {
-                player.equipArmor(a);
-                equipped = true;
-            }
-
-            // Only charge the player if the item was actually equipped
-            if (!equipped) {
-                System.out.println("💰 No gold was spent. Current gold: " + player.getGold() + "\n");
-                continue;
-            }
-
-            player.addGold(-price);
-
-            System.out.println("✅ " + player.getName() + " bought "
-                    + equipment.getName() + " for " + price + " gold.");
+            shop.buy(player, choice);
             System.out.println("💰 Current gold: " + player.getGold() + "\n");
         }
     }
