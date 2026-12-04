@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CharacterTest extends QuietTest {
 
-    // Knight base stats: HP 120, Mana 30, ATK 13, Special 16, DEF 15
+    // Knight base stats: HP 120, Mana 30, ATK 13, Special 19, DEF 15
     private Knight knight;
 
     @BeforeEach
@@ -98,8 +98,8 @@ class CharacterTest extends QuietTest {
 
         assertEquals(135, knight.getMaxHealth());
         assertEquals(35, knight.getMaxMana());
-        assertEquals(16, knight.getBasicAttack());
-        assertEquals(17, knight.getSpecialAttack());
+        assertEquals(15, knight.getBasicAttack());
+        assertEquals(21, knight.getSpecialAttack());
         assertEquals(17, knight.getDefense());
     }
 
@@ -111,9 +111,35 @@ class CharacterTest extends QuietTest {
 
         assertEquals(65, sorcerer.getMaxHealth());
         assertEquals(140, sorcerer.getMaxMana());
-        assertEquals(19, sorcerer.getBasicAttack());
-        assertEquals(29, sorcerer.getSpecialAttack());
+        assertEquals(20, sorcerer.getBasicAttack());
+        assertEquals(30, sorcerer.getSpecialAttack());
         assertEquals(9, sorcerer.getDefense());
+    }
+
+    @Test
+    void paladinLevelUpAppliesPaladinStats() {
+        Paladin paladin = new Paladin("Uther");
+
+        paladin.gainXp(100);
+
+        assertEquals(105, paladin.getMaxHealth());
+        assertEquals(72, paladin.getMaxMana());
+        assertEquals(17, paladin.getBasicAttack());
+        assertEquals(24, paladin.getSpecialAttack());
+        assertEquals(12, paladin.getDefense());
+    }
+
+    @Test
+    void druidLevelUpAppliesDruidStats() {
+        Druid druid = new Druid("Radagast");
+
+        druid.gainXp(100);
+
+        assertEquals(75, druid.getMaxHealth());
+        assertEquals(130, druid.getMaxMana());
+        assertEquals(19, druid.getBasicAttack());
+        assertEquals(26, druid.getSpecialAttack());
+        assertEquals(10, druid.getDefense());
     }
 
     @Test
@@ -166,7 +192,7 @@ class CharacterTest extends QuietTest {
         knight.performSpecialAttack(target); // Power Strike: 10 mana
 
         assertEquals(20, knight.getCurrentMana());
-        assertEquals(1000 - 16, target.getCurrentHealth());
+        assertEquals(1000 - 19, target.getCurrentHealth());
     }
 
     @Test
@@ -200,7 +226,7 @@ class CharacterTest extends QuietTest {
 
         assertTrue(equipped);
         assertEquals(18, knight.getBasicAttack());
-        assertEquals(18, knight.getSpecialAttack());
+        assertEquals(21, knight.getSpecialAttack());
     }
 
     @Test
@@ -211,7 +237,7 @@ class CharacterTest extends QuietTest {
 
         assertNull(knight.getEquippedWeapon());
         assertEquals(13, knight.getBasicAttack());
-        assertEquals(16, knight.getSpecialAttack());
+        assertEquals(19, knight.getSpecialAttack());
     }
 
     @Test
@@ -223,11 +249,11 @@ class CharacterTest extends QuietTest {
 
         assertSame(bigger, knight.getEquippedWeapon());
         assertEquals(20, knight.getBasicAttack());
-        assertEquals(19, knight.getSpecialAttack());
+        assertEquals(22, knight.getSpecialAttack());
 
         knight.unequipWeapon();
         assertEquals(13, knight.getBasicAttack());
-        assertEquals(16, knight.getSpecialAttack());
+        assertEquals(19, knight.getSpecialAttack());
     }
 
     @Test
@@ -237,7 +263,7 @@ class CharacterTest extends QuietTest {
         assertFalse(equipped);
         assertNull(knight.getEquippedWeapon());
         assertEquals(13, knight.getBasicAttack());
-        assertEquals(16, knight.getSpecialAttack());
+        assertEquals(19, knight.getSpecialAttack());
     }
 
     @Test

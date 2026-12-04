@@ -8,7 +8,7 @@ import com.terminalawakens.equipment.Weapon;
 public class Druid extends Spellcaster {
 
     public Druid(String name) {
-        super(name, 70, 100, 16, 22, 10);
+        super(name, 70, 100, 17, 22, 9);
     }
 
     @Override
@@ -25,7 +25,7 @@ public class Druid extends Spellcaster {
     protected void increaseStats() {
         maxHealth += 5;
         maxMana += 30;
-        basicAttack += 1;
+        basicAttack += 2;
         specialAttack += 4;
         defense += 1;
     }
