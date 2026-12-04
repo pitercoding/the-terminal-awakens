@@ -7,9 +7,10 @@ import static com.terminalawakens.world.TileType.*;
 /**
  * The game world: a grid of tiles. It stores the map, prints it with the
  * player's position and clears the tiles that are consumed (monsters and loot).
+ * When every monster has been defeated, the map goes back to its original layout.
  */
 public class GameMap {
-    private final TileType[][] map = {
+    private static final TileType[][] INITIAL_LAYOUT = {
             {EMPTY, MONSTER, EMPTY, MONSTER, LOOT, EMPTY},
             {MONSTER, EMPTY, MONSTER, EMPTY, MONSTER, LOOT},
             {EMPTY, LOOT, SHOP, NPC, MONSTER, EMPTY},
@@ -17,6 +18,16 @@ public class GameMap {
             {LOOT, MONSTER, EMPTY, MONSTER, EMPTY, MONSTER},
             {EMPTY, NPC, EMPTY, MONSTER, NPC, BOSS}
     };
+
+    private final TileType[][] map = copyOf(INITIAL_LAYOUT);
+
+    private static TileType[][] copyOf(TileType[][] layout) {
+        TileType[][] copy = new TileType[layout.length][];
+        for (int y = 0; y < layout.length; y++) {
+            copy[y] = layout[y].clone();
+        }
+        return copy;
+    }
 
     public int getWidth() {
         return map[0].length;
@@ -53,9 +64,41 @@ public class GameMap {
         Ui.story("You 🧝  Monster 👹  Loot 🎁  NPC 🧙  Shop 🏪  Boss 👑");
     }
 
-    public void clearTileIfConsumable(int x, int y) {
-        if (map[y][x] == MONSTER || map[y][x] == LOOT) {
+    /**
+     * Clears the tile if it is a monster or loot. When this was the last monster,
+     * the map is restored to its original layout (the cleared tile stays empty, because
+     * the player is standing on it).
+     *
+     * @return true if the map was restored, so monsters and loot are back
+     */
+    public boolean clearTileIfConsumable(int x, int y) {
+        TileType tile = map[y][x];
+        if (tile != MONSTER && tile != LOOT) {
+            return false;
+        }
+
+        map[y][x] = EMPTY;
+
+        if (tile == MONSTER && !hasMonsters()) {
+            restore();
             map[y][x] = EMPTY;
+            return true;
+        }
+        return false;
+    }
+
+    private boolean hasMonsters() {
+        for (TileType[] row : map) {
+            for (TileType tile : row) {
+                if (tile == MONSTER) return true;
+            }
+        }
+        return false;
+    }
+
+    private void restore() {
+        for (int y = 0; y < INITIAL_LAYOUT.length; y++) {
+            map[y] = INITIAL_LAYOUT[y].clone();
         }
     }
 }
