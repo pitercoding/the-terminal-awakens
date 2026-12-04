@@ -3,10 +3,10 @@ package com.terminalawakens.util.messages;
 public class GameEnd {
 
     /**
-     * Mostra a lore final após derrotar o Terminal of Vortex
+     * Shows the final lore after defeating the Terminal of Vortex
      */
     public static void finishTerminalOfVortex(String playerName) {
-        // Lore de vitória
+        // Victory lore
         SlowConsole.printSlowly(String.format("""
                 * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
                 *   Congratulations, hero!                                                               *
@@ -25,7 +25,7 @@ public class GameEnd {
 
         System.out.println();
 
-        // Lore final de agradecimento
+        // Final thank-you lore
         SlowConsole.printSlowly(String.format("""
                 * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
                 *   Thank you for playing The Terminal Awakens!                                        *

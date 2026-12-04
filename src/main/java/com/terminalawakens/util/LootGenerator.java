@@ -11,7 +11,7 @@ public class LootGenerator {
 
     private static final Random random = new Random();
 
-    // Aplica loot no personagem após derrotar um monstro
+    // Gives the player loot after defeating a monster
     public static void generateLoot(Character player) {
 
         // Health Potion – 40% chance
@@ -29,7 +29,7 @@ public class LootGenerator {
             Equipment equipment = randomEquipment();
             System.out.println("\n🧥 Equipment dropped: " + equipment.getName());
 
-            // decisão simples: equipa automaticamente?
+            // simple decision: equip automatically
             if (equipment instanceof Weapon weapon) {
                 player.equipWeapon(weapon);
             } else if (equipment instanceof Armor armor) {

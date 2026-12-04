@@ -114,11 +114,11 @@ public class GameEngine {
     }
 
     private void play() {
-        // 1. Mostra o título e lore do jogo antes de criar o personagem
+        // 1. Show the title and the lore before creating the character
         GameStart.showTitle();
         GameStart.startLore();
 
-        // 2. Cria o personagem
+        // 2. Create the character
         createPlayer();
         StarterVocationKit.applyKit(player);
         showPlayerStatus();
@@ -204,7 +204,7 @@ public class GameEngine {
                 case EMPTY -> handleEmpty();
                 case BOSS -> {
                     handleBoss();
-                    exploring = false; // encerra exploração
+                    exploring = false; // end the exploration
                 }
             }
 
@@ -262,7 +262,7 @@ public class GameEngine {
         if (player.getLevel() < BOSS_MIN_LEVEL) {
             System.out.println("\n⚠️ You feel you are not strong enough to face this foe. " +
                     "Reach at least Level " + BOSS_MIN_LEVEL + " before challenging the boss.\n");
-            return; // Sai do método, boss não aparece
+            return; // the boss does not appear yet
         }
 
         System.out.println("""
@@ -281,7 +281,7 @@ public class GameEngine {
             case VICTORY -> {
                 System.out.println("🏆 You defeated the Terminal of Vortex!");
 
-                // ================== LORE FINAL ==================
+                // ================== FINAL LORE ==================
                 GameEnd.finishTerminalOfVortex(player.getName());
                 gameWon = true; // the main loop ends the game
             }

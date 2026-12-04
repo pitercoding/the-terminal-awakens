@@ -3,10 +3,8 @@ package com.terminalawakens.world;
 import static com.terminalawakens.world.TileType.*;
 
 /**
- * Guardar o mapa
- * Mostrar o mapa
- * Validar movimentos
- * Detectar eventos (monstro, loja, vazio)
+ * The game world: a grid of tiles. It stores the map, prints it with the
+ * player's position and clears the tiles that are consumed (monsters and loot).
  */
 public class GameMap {
     private final TileType[][] map = {
