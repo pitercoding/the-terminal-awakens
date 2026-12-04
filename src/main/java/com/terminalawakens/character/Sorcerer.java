@@ -25,8 +25,8 @@ public class Sorcerer extends Spellcaster {
     protected void increaseStats() {
         maxHealth += 5;
         maxMana += 30;
-        basicAttack += 1;
-        specialAttack += 4;
+        basicAttack += 2;
+        specialAttack += 5;
         defense += 1;
     }
 

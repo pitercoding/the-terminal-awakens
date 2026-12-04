@@ -6,7 +6,7 @@ import com.terminalawakens.equipment.*;
 public class Paladin extends Character {
 
     public Paladin(String name) {
-        super(name, 90, 60, 16, 17, 10);
+        super(name, 95, 60, 15, 21, 10);
     }
 
     @Override
@@ -18,9 +18,9 @@ public class Paladin extends Character {
     @Override
     protected void increaseStats() {
         maxHealth += 10;
-        maxMana += 15;
-        basicAttack += 3;
-        specialAttack += 1;
+        maxMana += 12;
+        basicAttack += 2;
+        specialAttack += 3;
         defense += 2;
     }
 

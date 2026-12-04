@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ManaShieldTest extends QuietTest {
 
     // Sorcerer: HP 60, Mana 110, DEF 8 - shield absorbs 60%
-    // Druid:    HP 70, Mana 100, DEF 10 - shield absorbs 70%
+    // Druid:    HP 70, Mana 100, DEF 9 - shield absorbs 70%
 
     @Test
     void sorcererWithoutShieldTakesFullDamage() {
@@ -68,9 +68,9 @@ class ManaShieldTest extends QuietTest {
         Druid druid = new Druid("Radagast");
         druid.toggleManaShield();
 
-        druid.takeDamage(60); // 50 damage: 35 absorbed by mana, 15 hits health
+        druid.takeDamage(60); // 51 damage: 35 absorbed by mana, 16 hits health
 
-        assertEquals(55, druid.getCurrentHealth());
+        assertEquals(54, druid.getCurrentHealth());
         assertEquals(65, druid.getCurrentMana());
     }
 }

@@ -31,6 +31,8 @@ public class GameEngine {
     private final Position playerPosition = new Position(0, 0);
     private boolean gameWon = false;
 
+    private static final int BOSS_MIN_LEVEL = 4;
+
     private static final String[] EMPTY_MESSAGES = {
             "🌫️ The wind whispers ancient secrets...",
             "🍃 The path is silent, yet uneasy...",
@@ -257,9 +259,9 @@ public class GameEngine {
     }
 
     private void handleBoss() {
-        if (player.getLevel() < 2) {
+        if (player.getLevel() < BOSS_MIN_LEVEL) {
             System.out.println("\n⚠️ You feel you are not strong enough to face this foe. " +
-                    "Reach at least Level 2 before challenging the boss.\n");
+                    "Reach at least Level " + BOSS_MIN_LEVEL + " before challenging the boss.\n");
             return; // Sai do método, boss não aparece
         }
 
