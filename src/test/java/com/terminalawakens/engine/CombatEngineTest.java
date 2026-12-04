@@ -7,6 +7,7 @@ import com.terminalawakens.creatures.Monster;
 import com.terminalawakens.items.HealthPotion;
 import com.terminalawakens.testsupport.QuietTest;
 import com.terminalawakens.testsupport.TestMonster;
+import com.terminalawakens.util.ui.Ansi;
 import org.junit.jupiter.api.Test;
 
 import java.util.NoSuchElementException;
@@ -14,7 +15,9 @@ import java.util.Random;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Combat tests use scripted input (one line per choice), a fixed Random and a monster
@@ -200,5 +203,30 @@ class CombatEngineTest extends QuietTest {
 
         assertThrows(NoSuchElementException.class,
                 () -> fight("", knight, new TestMonster(100, 10, 0, 0)));
+    }
+
+    // ---------- Output ----------
+
+    @Test
+    void combatPanelShowsBarsAndHasNoEscapeCodesWhenColorIsOff() {
+        Ansi.setEnabled(false);
+        Knight knight = new Knight("Hero");
+        String out = capture(() -> fight(lines("5"), ESCAPE_SUCCEEDS, knight, new TestMonster(50, 5, 10, 10)));
+
+        assertTrue(out.contains("HP   ["));
+        assertTrue(out.contains("MP   ["));
+        assertFalse(out.contains(""));
+    }
+
+    @Test
+    void combatUsesColorWhenEnabled() {
+        Ansi.setEnabled(true);
+        try {
+            Knight knight = new Knight("Hero");
+            String out = capture(() -> fight(lines("5"), ESCAPE_SUCCEEDS, knight, new TestMonster(50, 5, 10, 10)));
+            assertTrue(out.contains("["));
+        } finally {
+            Ansi.setEnabled(false);
+        }
     }
 }

@@ -12,6 +12,8 @@ import com.terminalawakens.util.messages.GameEnd;
 import com.terminalawakens.util.messages.GameStart;
 import com.terminalawakens.util.messages.Portraits;
 import com.terminalawakens.util.messages.SlowConsole;
+import com.terminalawakens.util.ui.Style;
+import com.terminalawakens.util.ui.Ui;
 import com.terminalawakens.world.GameMap;
 import com.terminalawakens.world.Position;
 import com.terminalawakens.world.TileType;
@@ -48,7 +50,7 @@ public class GameEngine {
 
     // ===================== Player Creation =====================
     private void createPlayer() {
-        System.out.println("=== Create Your Character ===");
+        Ui.header("CREATE YOUR CHARACTER");
 
         System.out.print("Enter your character name: ");
         String characterName = scanner.nextLine();
@@ -56,11 +58,12 @@ public class GameEngine {
         System.out.print("Enter your battle phrase: ");
         String catchPhrase = scanner.nextLine();
 
-        System.out.println("\nChoose your vocation:");
-        System.out.println("1 - Knight");
-        System.out.println("2 - Paladin");
-        System.out.println("3 - Druid");
-        System.out.println("4 - Sorcerer");
+        Ui.blank();
+        Ui.action("Choose your vocation:");
+        Ui.line(" 1 - Knight     (tough, steady damage)");
+        Ui.line(" 2 - Paladin    (balanced)");
+        Ui.line(" 3 - Druid      (magic, a bit fragile)");
+        Ui.line(" 4 - Sorcerer   (strongest attacks, fragile)");
         System.out.print("Your choice: ");
 
         int choice;
@@ -69,7 +72,7 @@ public class GameEngine {
                 choice = Integer.parseInt(scanner.nextLine());
                 if (choice >= 1 && choice <= 4) break;
             } catch (NumberFormatException ignored) {}
-            System.out.println("❌ Invalid choice. Try again.");
+            Ui.error("❌ Invalid choice. Try again.");
         }
 
         switch (choice) {
@@ -79,28 +82,32 @@ public class GameEngine {
             case 4 -> player = new Sorcerer(characterName);
         }
 
-        System.out.println("\n🌟 " + player.getName() + " says: \"" + catchPhrase + "\"");
-        System.out.println("🌟 A new hero awakens...\n");
+        Ui.blank();
+        Ui.say(Style.BOLD_YELLOW, "🌟 " + player.getName() + " says: \"" + catchPhrase + "\"");
+        Ui.say(Style.BOLD_YELLOW, "🌟 A new hero awakens...");
     }
 
     // ===================== Show Player Status =====================
     private void showPlayerStatus() {
-        System.out.println("\n=== Character Status ===");
-        System.out.println("Name:        " + player.getName());
-        System.out.println("Level:       " + player.getLevel());
-        System.out.println("XP:          " + player.getCurrentXp() + " / " + player.getXpToNextLevel());
-        System.out.println("Vocation:    " + player.getClass().getSimpleName());
-        System.out.println("HP:          " + player.getCurrentHealth() + "/" + player.getMaxHealth());
-        System.out.println("Mana:        " + player.getCurrentMana() + "/" + player.getMaxMana());
-        System.out.println("Basic ATK:   " + player.getBasicAttack());
-        System.out.println("Special ATK: " + player.getSpecialAttack());
-        System.out.println("Defense:     " + player.getDefense());
+        Ui.header("CHARACTER STATUS");
+        Ui.line("Name:        " + player.getName());
+        Ui.line("Vocation:    " + player.getClass().getSimpleName());
+        Ui.line("Level:       " + player.getLevel());
+        Ui.line("XP:          " + Ui.xpBar(player.getCurrentXp(), player.getXpToNextLevel())
+                + " " + player.getCurrentXp() + "/" + player.getXpToNextLevel());
+        Ui.line("HP:          " + Ui.healthBar(player.getCurrentHealth(), player.getMaxHealth())
+                + " " + player.getCurrentHealth() + "/" + player.getMaxHealth());
+        Ui.line("Mana:        " + Ui.manaBar(player.getCurrentMana(), player.getMaxMana())
+                + " " + player.getCurrentMana() + "/" + player.getMaxMana());
+        Ui.line("Basic ATK:   " + player.getBasicAttack());
+        Ui.line("Special ATK: " + player.getSpecialAttack());
+        Ui.line("Defense:     " + player.getDefense());
 
         String weaponName = (player.getEquippedWeapon() != null)
                 ? player.getEquippedWeapon().getName()
                 : "None";
-        System.out.println("Weapon:      " + weaponName);
-        System.out.println("Gold:        " + player.getGold());
+        Ui.line("Weapon:      " + weaponName);
+        Ui.gold("Gold:        " + player.getGold());
     }
 
     // ===================== Game Loop =====================
@@ -109,7 +116,8 @@ public class GameEngine {
             play();
         } catch (NoSuchElementException e) {
             // Scanner has no more input (for example Ctrl+D / Ctrl+Z or a closed pipe)
-            System.out.println("\n\n👋 Input closed. Exiting the game.");
+            Ui.blank();
+            Ui.line("👋 Input closed. Exiting the game.");
         }
     }
 
@@ -126,12 +134,12 @@ public class GameEngine {
         boolean running = true;
 
         while (running && player.isAlive() && !gameWon) {
-            System.out.println("\nChoose an action:");
-            System.out.println("1 - Explore");
-            System.out.println("2 - Show Player Status");
-            System.out.println("3 - Visit Items Shop");
-            System.out.println("4 - Visit Equipment Shop");
-            System.out.println("5 - Exit");
+            Ui.header("MENU");
+            Ui.line(" 1 - Explore");
+            Ui.line(" 2 - Show Player Status");
+            Ui.line(" 3 - Visit Items Shop");
+            Ui.line(" 4 - Visit Equipment Shop");
+            Ui.line(" 5 - Exit");
 
             System.out.print("Your option: ");
             String choice = scanner.nextLine();
@@ -142,14 +150,16 @@ public class GameEngine {
                 case "3" -> visitItemShop();
                 case "4" -> visitEquipmentShop();
                 case "5" -> running = false;
-                default -> System.out.println("❌ Invalid option.");
+                default -> Ui.error("❌ Invalid option.");
             }
         }
 
         if (!player.isAlive()) {
-            System.out.println("\n💀 Game Over.");
+            Ui.blank();
+            Ui.say(Style.BOLD_RED, "💀 Game Over.");
         } else if (!gameWon) {
-            System.out.println("\n👋 Thanks for playing!");
+            Ui.blank();
+            Ui.line("👋 Thanks for playing!");
         }
     }
 
@@ -157,10 +167,11 @@ public class GameEngine {
     private void explore() {
         boolean exploring = true;
 
-        System.out.println("\n🧭 Use W A S D to move | Q to exit exploration");
+        Ui.header("EXPLORE");
+        Ui.warn("🧭 Use W A S D to move | Q to exit exploration");
 
         while (exploring) {
-            System.out.println();
+            Ui.blank();
             gameMap.printMap(playerPosition.x, playerPosition.y);
 
             System.out.print("Move: ");
@@ -179,7 +190,7 @@ public class GameEngine {
                     continue; // leave without triggering the current tile again
                 }
                 default -> {
-                    System.out.println("❌ Invalid command");
+                    Ui.error("❌ Invalid command");
                     continue;
                 }
             }
@@ -187,7 +198,7 @@ public class GameEngine {
             if (newX < 0 || newY < 0 ||
                     newX >= gameMap.getWidth() ||
                     newY >= gameMap.getHeight()) {
-                System.out.println("⛔ You can't go there.");
+                Ui.error("⛔ You can't go there.");
                 continue;
             }
 
@@ -216,7 +227,8 @@ public class GameEngine {
     }
 
     private void handleMonster() {
-        System.out.println("\n⚔️ You feel a hostile presence...\n");
+        Ui.blank();
+        Ui.warn("⚔️ You feel a hostile presence...");
         combatEngine.battle(player, MonsterFactory.spawnByLevel(player.getLevel(), random));
 
         gameMap.clearTileIfConsumable(playerPosition.x, playerPosition.y);
@@ -226,7 +238,8 @@ public class GameEngine {
         Item loot = ItemFactory.getRandomLoot();
         player.addItem(loot);
 
-        System.out.println("\n🎁 You found: " + loot.getName() + "\n");
+        Ui.blank();
+        Ui.success("🎁 You found: " + loot.getName());
 
         gameMap.clearTileIfConsumable(playerPosition.x, playerPosition.y);
     }
@@ -239,15 +252,17 @@ public class GameEngine {
                 "You must grow stronger before facing him..."
         };
 
-        System.out.println("\n🧙 Old Eremo:");
+        Ui.blank();
+        Ui.say(Style.BOLD_MAGENTA, "🧙 Old Eremo:");
         String dialogue = dialogues[random.nextInt(dialogues.length)];
-        System.out.println("\"" + dialogue + "\"\n");
+        Ui.story("\"" + dialogue + "\"");
     }
 
     private void handleEmpty() {
         String msg = EMPTY_MESSAGES[random.nextInt(EMPTY_MESSAGES.length)];
 
-        System.out.println("\n" + msg + "\n");
+        Ui.blank();
+        Ui.story(msg);
 
         double roll = random.nextDouble();
 
@@ -260,16 +275,15 @@ public class GameEngine {
 
     private void handleBoss() {
         if (player.getLevel() < BOSS_MIN_LEVEL) {
-            System.out.println("\n⚠️ You feel you are not strong enough to face this foe. " +
-                    "Reach at least Level " + BOSS_MIN_LEVEL + " before challenging the boss.\n");
+            Ui.blank();
+            Ui.warn("⚠️ You feel you are not strong enough to face this foe. "
+                    + "Reach at least Level " + BOSS_MIN_LEVEL + " before challenging the boss.");
             return; // the boss does not appear yet
         }
 
-        System.out.println("""
-        
-        👑 A dark presence overwhelms the air...
-        This is it.
-        """);
+        Ui.blank();
+        Ui.say(Style.BOLD_RED, "👑 A dark presence overwhelms the air...");
+        Ui.say(Style.BOLD_RED, "This is it.");
 
         SlowConsole.printSlowly(Portraits.PortraitTerminalOfVortex(), 5);
 
@@ -279,14 +293,14 @@ public class GameEngine {
 
         switch (result) {
             case VICTORY -> {
-                System.out.println("🏆 You defeated the Terminal of Vortex!");
+                Ui.victory("🏆 You defeated the Terminal of Vortex!");
 
                 // ================== FINAL LORE ==================
                 GameEnd.finishTerminalOfVortex(player.getName());
                 gameWon = true; // the main loop ends the game
             }
-            case ESCAPED -> System.out.println(
-                    "🌫️ You fled. The Terminal of Vortex still waits where the map ends.\n");
+            case ESCAPED -> Ui.story(
+                    "🌫️ You fled. The Terminal of Vortex still waits where the map ends.");
             case DEFEAT -> { } // the main loop handles the game over
         }
     }
@@ -296,7 +310,7 @@ public class GameEngine {
         Shop shop = new Shop(ItemFactory.getItemOffers());
         boolean shopping = true;
 
-        System.out.println("\n🛒 === Welcome to the Item Shop ===");
+        Ui.header("ITEM SHOP");
 
         while (shopping) {
             shop.showItems();
@@ -304,7 +318,7 @@ public class GameEngine {
             OptionalInt itemChoiceInput = InputParser.parseInRange(scanner.nextLine(), 0, shop.size());
 
             if (itemChoiceInput.isEmpty()) {
-                System.out.println("❌ Invalid choice.\n");
+                Ui.error("❌ Invalid choice.");
                 continue;
             }
 
@@ -319,12 +333,12 @@ public class GameEngine {
             OptionalInt quantityInput = InputParser.parseInRange(scanner.nextLine(), 1, Shop.MAX_QUANTITY);
 
             if (quantityInput.isEmpty()) {
-                System.out.println("❌ Invalid quantity. Choose a number between 1 and " + Shop.MAX_QUANTITY + ".\n");
+                Ui.error("❌ Invalid quantity. Choose a number between 1 and " + Shop.MAX_QUANTITY + ".");
                 continue;
             }
 
             shop.buyItem(player, itemChoice, quantityInput.getAsInt());
-            System.out.println("💰 Current gold: " + player.getGold() + "\n");
+            Ui.gold("💰 Current gold: " + player.getGold());
         }
     }
 
@@ -333,7 +347,7 @@ public class GameEngine {
         EquipmentShop shop = new EquipmentShop(ItemFactory.getEquipmentOffers(player));
         boolean shopping = true;
 
-        System.out.println("\n🛡️ === Welcome to the Equipment Shop ===");
+        Ui.header("EQUIPMENT SHOP");
 
         while (shopping) {
             shop.showItems();
@@ -342,7 +356,7 @@ public class GameEngine {
             OptionalInt choiceInput = InputParser.parseInRange(scanner.nextLine(), 0, shop.size());
 
             if (choiceInput.isEmpty()) {
-                System.out.println("❌ Invalid choice.\n");
+                Ui.error("❌ Invalid choice.");
                 continue;
             }
 
@@ -354,7 +368,7 @@ public class GameEngine {
             }
 
             shop.buy(player, choice);
-            System.out.println("💰 Current gold: " + player.getGold() + "\n");
+            Ui.gold("💰 Current gold: " + player.getGold());
         }
     }
 }

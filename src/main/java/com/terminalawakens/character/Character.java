@@ -4,6 +4,7 @@ import com.terminalawakens.creatures.Monster;
 import com.terminalawakens.equipment.Armor;
 import com.terminalawakens.equipment.Weapon;
 import com.terminalawakens.items.Item;
+import com.terminalawakens.util.ui.Ui;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -70,7 +71,7 @@ public abstract class Character {
                 ? equippedWeapon.getName()
                 : "Fists";
 
-        System.out.println("\n⚔️ " + name + " attacks with " + weaponName + "!");
+        Ui.action("⚔️ " + name + " attacks with " + weaponName + "!");
         target.takeDamage(basicAttack);
     }
 
@@ -78,11 +79,11 @@ public abstract class Character {
 
     protected void castSpell(Monster target, int manaCost, String spellName) {
         if (currentMana >= manaCost) {
-            System.out.println("\n" + name + " casts " + spellName + "!");
+            Ui.action("✨ " + name + " uses " + spellName + "!");
             target.takeDamage(specialAttack);
             currentMana -= manaCost;
         } else {
-            System.out.println("\n" + name + " doesn't have enough mana to cast " + spellName + "!");
+            Ui.warn("⚠️ " + name + " doesn't have enough mana to cast " + spellName + "!");
         }
     }
 
@@ -92,7 +93,7 @@ public abstract class Character {
         actualDamage = applyManaShield(actualDamage);
 
         currentHealth = Math.max(0, currentHealth - actualDamage);
-        System.out.println(name + " took " + actualDamage + " damage. Current HP: " + currentHealth);
+        Ui.damageTaken(name + " took " + actualDamage + " damage. (" + currentHealth + "/" + maxHealth + " HP)");
     }
 
     protected int applyManaShield(int damage) { return damage; }
@@ -101,7 +102,7 @@ public abstract class Character {
 
     // =========== XP & Level =========== //
     public void gainXp(int amount) {
-        System.out.println("\n🎉 " + name + " gained " + amount + " XP!");
+        Ui.xp("🎉 " + name + " gained " + amount + " XP!");
         currentXp += amount;
 
         while (currentXp >= xpToNextLevel) {
@@ -117,7 +118,7 @@ public abstract class Character {
         increaseStats();
         restoreResources();
 
-        System.out.println("\n✨ LEVEL UP! " + name + " reached Level " + level + "!");
+        Ui.levelUp("✨ LEVEL UP! " + name + " reached Level " + level + "!");
     }
 
     protected void restoreResources() {
@@ -136,21 +137,21 @@ public abstract class Character {
     // =========== Healing =========== //
     public void heal(int amount) {
         if (currentHealth == 0) {
-            System.out.println(name + " cannot be healed (defeated).");
+            Ui.warn(name + " cannot be healed (defeated).");
             return;
         }
 
         int healed = Math.min(amount, maxHealth - currentHealth);
         currentHealth += healed;
 
-        System.out.println("\n💖 " + name + " healed " + healed + " HP. Current HP: " + currentHealth);
+        Ui.heal("💖 " + name + " healed " + healed + " HP. (" + currentHealth + "/" + maxHealth + " HP)");
     }
 
     public void restoreMana(int amount) {
         int restored = Math.min(amount, maxMana - currentMana);
         currentMana += restored;
 
-        System.out.println("\n🔮 " + name + " restored " + restored + " Mana. Current Mana: " + currentMana + "\n");
+        Ui.manaGain("🔮 " + name + " restored " + restored + " Mana. (" + currentMana + "/" + maxMana + " MP)");
     }
 
     // =========== Inventory =========== //
@@ -169,21 +170,21 @@ public abstract class Character {
     }
 
     public void showInventory() {
-        System.out.println("\n--- Inventory ---");
+        Ui.header("INVENTORY");
 
         if (inventory.isEmpty()) {
-            System.out.println("Empty");
+            Ui.line(" Empty");
             return;
         }
 
         Map<String, Integer> summary = getInventorySummary();
         int index = 1;
         for (Map.Entry<String, Integer> entry : summary.entrySet()) {
-            System.out.println(index + " - " + entry.getKey() + " x" + entry.getValue());
+            Ui.line(" " + index + " - " + entry.getKey() + " x" + entry.getValue());
             index++;
         }
 
-        System.out.println("----------------\n");
+        Ui.separator();
     }
 
     public List<Class<? extends Item>> getInventoryItemTypes() {
@@ -202,7 +203,7 @@ public abstract class Character {
             }
         }
 
-        System.out.println("❌ You don't have this item.");
+        Ui.error("❌ You don't have this item.");
     }
 
     // =========== Equipments =========== //
@@ -217,13 +218,12 @@ public abstract class Character {
      */
     public boolean equipWeapon(Weapon weapon) {
         if (!canEquip(weapon)) {
-            System.out.println("❌ " + name + " cannot use " + weapon.getName());
-            System.out.println();
+            Ui.error("❌ " + name + " cannot use " + weapon.getName());
             return false;
         }
 
         if (equippedWeapon != null) {
-            System.out.println("🔁 Replacing weapon: " + equippedWeapon.getName());
+            Ui.line("🔁 Replacing weapon: " + equippedWeapon.getName());
             unequipWeapon();
         }
 
@@ -231,7 +231,7 @@ public abstract class Character {
         basicAttack += weapon.getBonusAttack();
         specialAttack += weapon.getBonusAttack() / 2; // half of the weapon bonus
 
-        System.out.println("\n⚔️ Equipped weapon: " + weapon.getName()
+        Ui.success("⚔️ Equipped weapon: " + weapon.getName()
                 + " (ATK +" + weapon.getBonusAttack() + ")");
         return true;
     }
@@ -241,13 +241,13 @@ public abstract class Character {
 
         basicAttack -= equippedWeapon.getBonusAttack();
         specialAttack -= equippedWeapon.getBonusAttack() / 2; // remove the special bonus too
-        System.out.println("\n⚔️ Unequipped weapon: " + equippedWeapon.getName());
+        Ui.line("⚔️ Unequipped weapon: " + equippedWeapon.getName());
         equippedWeapon = null;
     }
 
     public void equipArmor(Armor armor) {
         if (equippedArmor != null) {
-            System.out.println("🔁 Replacing armor: " + equippedArmor.getName());
+            Ui.line("🔁 Replacing armor: " + equippedArmor.getName());
             unequipArmor();
         }
 
@@ -255,7 +255,7 @@ public abstract class Character {
         maxHealth += armor.getBonusHealth();
         defense += armor.getBonusDefense();
 
-        System.out.println("\n🛡️ Equipped armor: " + armor.getName()
+        Ui.success("🛡️ Equipped armor: " + armor.getName()
                 + " (HP +" + armor.getBonusHealth()
                 + ", DEF +" + armor.getBonusDefense() + ")");
     }
@@ -270,18 +270,16 @@ public abstract class Character {
             currentHealth = maxHealth;
         }
 
-        System.out.println("\n🛡️ Unequipped armor: " + equippedArmor.getName());
+        Ui.line("🛡️ Unequipped armor: " + equippedArmor.getName());
         equippedArmor = null;
     }
 
     // =========== Gold =========== //
     public void addGold(int amount) {
         if (amount > 0) {
-            System.out.println("💰 " + name + " received " + amount + " gold.");
-            System.out.println();
+            Ui.gold("💰 " + name + " received " + amount + " gold.");
         } else if (amount < 0) {
-            System.out.println("💰 " + name + " spent " + (-amount) + " gold.");
-            System.out.println();
+            Ui.gold("💰 " + name + " spent " + (-amount) + " gold.");
         }
         gold += amount;
     }

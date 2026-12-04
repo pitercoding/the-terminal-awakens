@@ -1,5 +1,6 @@
 package com.terminalawakens.shop;
 
+import com.terminalawakens.util.ui.Ui;
 import com.terminalawakens.character.Character;
 import com.terminalawakens.equipment.Armor;
 import com.terminalawakens.equipment.Equipment;
@@ -26,14 +27,9 @@ public class EquipmentShop {
     public void showItems() {
         for (int i = 0; i < offers.size(); i++) {
             Offer<Equipment> offer = offers.get(i);
-            System.out.printf(
-                    "%d - %-20s | Price: %d gold%n",
-                    i + 1,
-                    offer.product().getName(),
-                    offer.price()
-            );
+            Ui.line(String.format(" %d - %-20s | Price: %d gold", i + 1, offer.product().getName(), offer.price()));
         }
-        System.out.println("0 - Exit shop");
+        Ui.line(" 0 - Exit shop");
     }
 
     /**
@@ -44,7 +40,7 @@ public class EquipmentShop {
     public boolean buy(Character player, int choice) {
 
         if (choice < 1 || choice > offers.size()) {
-            System.out.println("❌ Invalid choice.");
+            Ui.error("❌ Invalid choice.");
             return false;
         }
 
@@ -52,12 +48,12 @@ public class EquipmentShop {
         Equipment equipment = offer.product();
 
         if (isAlreadyEquipped(player, equipment)) {
-            System.out.println("ℹ️ " + equipment.getName() + " is already equipped. No gold was spent.");
+            Ui.warn("ℹ️ " + equipment.getName() + " is already equipped. No gold was spent.");
             return false;
         }
 
         if (player.getGold() < offer.price()) {
-            System.out.println("❌ Not enough gold.");
+            Ui.error("❌ Not enough gold.");
             return false;
         }
 
@@ -70,12 +66,12 @@ public class EquipmentShop {
         }
 
         if (!equipped) {
-            System.out.println("No gold was spent.");
+            Ui.warn("No gold was spent.");
             return false;
         }
 
         player.addGold(-offer.price());
-        System.out.println("✅ " + player.getName() + " bought "
+        Ui.success("✅ " + player.getName() + " bought "
                 + equipment.getName() + " for " + offer.price() + " gold.");
         return true;
     }

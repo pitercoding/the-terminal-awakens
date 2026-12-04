@@ -14,7 +14,6 @@ public class Knight extends Character {
 
     @Override
     public void performSpecialAttack(Monster target) {
-        System.out.println("\n⚔️ " + name + " uses Power Strike!");
         castSpell(target, 10, "Power Strike");
     }
 

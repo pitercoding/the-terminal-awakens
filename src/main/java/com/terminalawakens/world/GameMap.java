@@ -1,5 +1,7 @@
 package com.terminalawakens.world;
 
+import com.terminalawakens.util.ui.Ui;
+
 import static com.terminalawakens.world.TileType.*;
 
 /**
@@ -48,6 +50,7 @@ public class GameMap {
             }
             System.out.println();
         }
+        Ui.story("You 🧝  Monster 👹  Loot 🎁  NPC 🧙  Shop 🏪  Boss 👑");
     }
 
     public void clearTileIfConsumable(int x, int y) {
