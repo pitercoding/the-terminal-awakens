@@ -38,7 +38,7 @@ public class CombatEngine {
             String input = scanner.nextLine();
             if (!input.matches("[1-5]")) {
                 System.out.println("\n❌ Invalid option. Choose a number between 1 and 5.\n");
-                continue; // volta pro menu sem perder turno
+                continue; // back to the menu without losing the turn
             }
 
             int choice = Integer.parseInt(input);
@@ -78,12 +78,12 @@ public class CombatEngine {
                     player.useItemByType(chosenType);
 
                     System.out.println();
-                    continue; // usar item não perde turno
+                    continue; // using an item does not cost a turn
                 }
                 case 4 -> {
                     if (player instanceof Spellcaster caster) caster.toggleManaShield();
                     else System.out.println("🛡️ Mana Shield not available for your vocation.\n");
-                    continue; // não perde o turno
+                    continue; // does not cost a turn
                 }
                 case 5 -> {
                     if (attemptEscape()) {
@@ -95,7 +95,7 @@ public class CombatEngine {
                 }
                 default -> {
                     System.out.println("❌ Invalid option!\n");
-                    continue; // não perde o turno
+                    continue; // does not cost a turn
                 }
             }
 
@@ -106,7 +106,7 @@ public class CombatEngine {
             }
         }
 
-        // Resultado do combate
+        // Battle result
         if (player.isAlive()) {
             System.out.println("🎉 " + player.getName() + " won the battle!");
 

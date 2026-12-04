@@ -17,7 +17,7 @@ public class SlowConsole {
                 Thread.currentThread().interrupt();
             }
         }
-        System.out.println(); // quebra de linha final
+        System.out.println(); // final line break
     }
 
     /**

@@ -24,7 +24,6 @@ public abstract class Character {
     protected int currentXp;
     protected int xpToNextLevel;
     protected List<Item> inventory;
-    protected String basicWeapon;
     protected Weapon equippedWeapon;
     protected Armor equippedArmor;
     protected int gold;
@@ -187,16 +186,6 @@ public abstract class Character {
         System.out.println("----------------\n");
     }
 
-    public void useItem(int index) {
-        if (index < 0 || index >= inventory.size()) {
-            System.out.println("Invalid item.");
-            return;
-        }
-
-        Item item = inventory.remove(index);
-        item.use(this);
-    }
-
     public List<Class<? extends Item>> getInventoryItemTypes() {
         return inventory.stream()
                 .map(Item::getClass)
@@ -218,7 +207,7 @@ public abstract class Character {
 
     // =========== Equipments =========== //
     public boolean canEquip(Weapon weapon) {
-        return true; // padrão: pode usar qualquer arma
+        return true; // default: any weapon can be used
     }
 
     /**
@@ -240,7 +229,7 @@ public abstract class Character {
 
         equippedWeapon = weapon;
         basicAttack += weapon.getBonusAttack();
-        specialAttack += weapon.getBonusAttack() / 2; // metade do bônus da arma
+        specialAttack += weapon.getBonusAttack() / 2; // half of the weapon bonus
 
         System.out.println("\n⚔️ Equipped weapon: " + weapon.getName()
                 + " (ATK +" + weapon.getBonusAttack() + ")");
@@ -251,7 +240,7 @@ public abstract class Character {
         if (equippedWeapon == null) return;
 
         basicAttack -= equippedWeapon.getBonusAttack();
-        specialAttack -= equippedWeapon.getBonusAttack() / 2; // remove o bônus do Special também
+        specialAttack -= equippedWeapon.getBonusAttack() / 2; // remove the special bonus too
         System.out.println("\n⚔️ Unequipped weapon: " + equippedWeapon.getName());
         equippedWeapon = null;
     }
@@ -285,7 +274,7 @@ public abstract class Character {
         equippedArmor = null;
     }
 
-    // =========== Loots =========== //
+    // =========== Gold =========== //
     public void addGold(int amount) {
         if (amount > 0) {
             System.out.println("💰 " + name + " received " + amount + " gold.");
