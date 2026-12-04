@@ -21,6 +21,28 @@ It started as a personal learning project and was later cleaned up into a small,
 - A colored interface with health, mana and XP bars. Colors can be turned off, and the game falls back to plain ASCII when the console cannot display block characters.
 - ASCII portraits for monsters and the boss, printed slowly for atmosphere.
 
+## Screenshots
+
+Combat, with health, mana and XP bars and the action menu:
+
+![Combat against a Goblin](docs/images/combat.png)
+
+Character status and the main menu:
+
+![Character status](docs/images/character-status.png)
+
+Exploring the map:
+
+![Map exploration](docs/images/exploration.png)
+
+The equipment shop:
+
+![Equipment shop](docs/images/shop.png)
+
+The final boss, the Terminal of Vortex:
+
+![Boss encounter](docs/images/boss.png)
+
 ## Requirements
 
 - Java 21 or newer (JDK, to build)
