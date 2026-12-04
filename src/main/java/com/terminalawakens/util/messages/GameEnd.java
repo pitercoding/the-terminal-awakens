@@ -1,5 +1,7 @@
 package com.terminalawakens.util.messages;
 
+import com.terminalawakens.util.ui.Ui;
+
 public class GameEnd {
 
     /**
@@ -23,7 +25,7 @@ public class GameEnd {
                 * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
                 """, playerName));
 
-        System.out.println();
+        Ui.blank();
 
         // Final thank-you lore
         SlowConsole.printSlowly(String.format("""

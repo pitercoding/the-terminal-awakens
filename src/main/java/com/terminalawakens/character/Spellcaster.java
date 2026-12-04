@@ -1,5 +1,8 @@
 package com.terminalawakens.character;
 
+import com.terminalawakens.util.ui.Style;
+import com.terminalawakens.util.ui.Ui;
+
 /**
  * A vocation that can turn mana into protection (Mana Shield).
  * Subclasses only decide how much of the damage the shield absorbs.
@@ -17,7 +20,7 @@ public abstract class Spellcaster extends Character {
 
     public void toggleManaShield() {
         manaShieldActive = !manaShieldActive;
-        System.out.println("🛡️ " + name + " has " + (manaShieldActive ? "activated" : "deactivated") + " Mana Shield!\n");
+        Ui.say(manaShieldActive ? Style.BOLD_CYAN : Style.GRAY, "🛡️ " + name + " has " + (manaShieldActive ? "activated" : "deactivated") + " Mana Shield!");
     }
 
     @Override
@@ -33,7 +36,7 @@ public abstract class Spellcaster extends Character {
 
         if (currentMana == 0) {
             manaShieldActive = false;
-            System.out.println("🔮 Mana Shield broke!");
+            Ui.warn("🔮 Mana Shield broke!");
         }
 
         return finalDamage;

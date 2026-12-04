@@ -21,11 +21,11 @@ public class SlowConsole {
     }
 
     /**
-     * Prints the given text slowly with a default delay of 10 milliseconds per character.
+     * Prints the given text slowly with a default delay of 5 milliseconds per character.
      *
      * @param text The text to print
      */
     public static void printSlowly(String text) {
-        printSlowly(text, 10);
+        printSlowly(text, 5);
     }
 }

@@ -1,5 +1,6 @@
 package com.terminalawakens.creatures;
 
+import com.terminalawakens.util.ui.Ui;
 import com.terminalawakens.character.Character;
 
 public abstract class Monster {
@@ -50,11 +51,11 @@ public abstract class Monster {
 
     public void takeDamage(int damage) {
         currentHealth = Math.max(0, currentHealth - damage);
-        System.out.println(name + " took " + damage + " damage. Current HP: " + currentHealth);
+        Ui.damageDealt(name + " took " + damage + " damage. (" + currentHealth + "/" + maxHealth + " HP)");
     }
 
     public void attack(Character target) {
-        System.out.println(name + " attacks " + target.getName() + " for " + damage + " damage!");
+        Ui.warn("👹 " + name + " attacks " + target.getName() + " for " + damage + " damage!");
         target.takeDamage(damage);
     }
 }

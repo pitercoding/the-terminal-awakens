@@ -11,7 +11,6 @@ public class Paladin extends Character {
 
     @Override
     public void performSpecialAttack(Monster target) {
-        System.out.println("\n✨ " + name + " uses Divine Caldera!");
         castSpell(target, 15, "Divine Caldera");
     }
 

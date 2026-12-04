@@ -1,5 +1,6 @@
 package com.terminalawakens.util;
 
+import com.terminalawakens.util.ui.Ui;
 import com.terminalawakens.character.Character;
 import com.terminalawakens.equipment.*;
 import com.terminalawakens.items.HealthPotion;
@@ -17,17 +18,19 @@ public class LootGenerator {
         // Health Potion – 40% chance
         if (random.nextInt(100) < 40) {
             player.addItem(new HealthPotion());
+            Ui.success("🎁 Loot: Health Potion");
         }
 
         // Mana Potion – 40% chance
         if (random.nextInt(100) < 40) {
             player.addItem(new ManaPotion());
+            Ui.success("🎁 Loot: Mana Potion");
         }
 
         // Equipment – 20% chance
         if (random.nextInt(100) < 20) {
             Equipment equipment = randomEquipment();
-            System.out.println("\n🧥 Equipment dropped: " + equipment.getName());
+            Ui.success("🧥 Equipment dropped: " + equipment.getName());
 
             // simple decision: equip automatically
             if (equipment instanceof Weapon weapon) {
